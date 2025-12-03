@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platypus.Design - Wildan Syahari</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* --- 1. BASE SETTINGS --- */
+        :root { --primary-text: #0f172a; }
+        body { font-family: 'Outfit', sans-serif; color: var(--primary-text); background-color: #f8fafc; overflow-x: hidden; }
+        .font-pixel { font-family: 'Silkscreen', cursive; }
+        .font-robotic { font-family: 'Orbitron', sans-serif; }
+
+        /* --- 2. AURORA BACKGROUND --- */
+        .aurora-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: radial-gradient(circle at 50% 50%, #ffffff 0%, #f1f5f9 100%); z-index: -50; overflow: hidden; }
+        .blob { position: absolute; filter: blur(90px); opacity: 0.6; border-radius: 50%; animation: floatAurora 15s infinite alternate ease-in-out; }
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: #a7f3d0; animation-duration: 20s; }
+        .blob-2 { bottom: -10%; right: -20%; width: 60vw; height: 60vw; background: #bfdbfe; animation-duration: 25s; animation-direction: alternate-reverse; }
+        .blob-3 { top: 40%; left: 30%; width: 40vw; height: 40vw; background: #fbcfe8; animation-duration: 18s; }
+        @keyframes floatAurora { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(30px, -30px) scale(1.1); } }
+
+        /* --- 3. GLASSMORPHISM --- */
+        .glass-panel { background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02); }
+        .glass-card { background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.8); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; }
+        .glass-card:hover { transform: translateY(-8px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 0 20px rgba(167, 243, 208, 0.3); border-color: #fff; }
+
+        /* --- 4. GLOSSY TEXT --- */
+        .text-glossy { background: linear-gradient(90deg, #1e293b 0%, #3b82f6 25%, #ec4899 50%, #8b5cf6 75%, #1e293b 100%); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: glossyShimmer 6s linear infinite; display: inline-block; }
+        @keyframes glossyShimmer { 0% { background-position: 200% center; } 100% { background-position: -200% center; } }
+
+        /* --- 5. PROFILE FRAME --- */
+        .cyber-burst-frame {
+            position: relative;
+            clip-path: polygon(20px 0%, 100% 0%, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0% 100%, 0% 20px);
+            background: linear-gradient(135deg, rgba(255,255,255,0.6), rgba(255,255,255,0.3));
+            backdrop-filter: blur(12px); padding: 6px; transition: transform 0.5s ease; z-index: 10;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6), 0 0 30px rgba(236, 72, 153, 0.2);
+        }
+        .cyber-burst-frame:hover { transform: scale(1.02); }
+        .cyber-burst-frame::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(135deg, #3b82f6, #ec4899, #8b5cf6); }
+        .cyber-burst-content { width: 100%; height: 100%; background: #f1f5f9; clip-path: polygon(20px 0%, 100% 0%, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0% 100%, 0% 20px); position: relative; overflow: hidden; }
+
+        /* --- 6. PARTICLES (JS Generated) --- */
+        #hero-profile-container { position: relative; width: 300px; height: 300px; display: flex; justify-content: center; align-items: center; }
+        
+        .pixel-particle {
+            position: absolute;
+            pointer-events: none;
+            /* Z-Index 100 agar di atas navbar (z-50) */
+            z-index: 100;
+        }
+
+        /* --- 7. ORBIT --- */
+        /* Updated Translate to 130px to match new radius */
+        .orbit-container-js { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) translate(130px, 0); z-index: 30; pointer-events: none; }
+
+        /* --- UTILS --- */
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+        .lightbox-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+        .lightbox-overlay.active { opacity: 1; pointer-events: auto; }
+        .lightbox-img { max-height: 90vh; max-width: 90vw; transform: scale(1); transition: transform 0.2s; cursor: zoom-out; }
+        .carousel-btn { position: absolute; top: 50%; transform: translateY(-50%); z-index: 20; background: rgba(255,255,255,0.8); backdrop-filter: blur(4px); border: 1px solid #e2e8f0; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .carousel-btn:hover { background: #fff; transform: translateY(-50%) scale(1.1); }
+        .carousel-btn-left { left: 10px; }
+        .carousel-btn-right { right: 10px; }
+    </style>
+</head>
+<body>
+
+    <!-- LIGHTBOX -->
+    <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox()">
+        <img id="lightbox-img" class="lightbox-img" src="" alt="Full View">
+    </div>
+
+    <!-- BACKGROUND -->
+    <div class="aurora-container">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="fixed top-0 w-full z-50 p-4 transition-all duration-300">
+        <div class="max-w-6xl mx-auto glass-panel rounded-full px-8 py-3 flex justify-between items-center shadow-sm">
+            <a href="#" class="font-pixel text-lg md:text-xl tracking-widest flex items-center gap-2 hover:opacity-80 transition">
+                <span class="text-glossy">PLATYPUS</span><span class="text-pink-500 animate-pulse">_</span><span class="text-glossy">DESIGN</span>
+            </a>
+            
+            <div class="hidden md:flex space-x-8 text-sm font-bold text-slate-600 tracking-wide font-robotic">
+                <a href="#home" class="hover:text-pink-600 transition">HOME</a>
+                <a href="#about" class="hover:text-pink-600 transition">ABOUT</a>
+                <a href="#projects" class="hover:text-pink-600 transition">PROJECTS</a>
+                <a href="#certificates" class="hover:text-pink-600 transition">CERTIFICATES</a>
+                <a href="#contact" class="hover:text-pink-600 transition">CONTACT</a>
+            </div>
+
+            <button class="md:hidden text-slate-800" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden absolute top-20 left-4 right-4 glass-panel rounded-2xl p-6 flex flex-col gap-4 text-center shadow-xl md:hidden font-pixel text-sm">
+            <a href="#home">HOME</a>
+            <a href="#about">ABOUT</a>
+            <a href="#projects">PROJECTS</a>
+            <a href="#certificates">CERTIFICATES</a>
+            <a href="#contact">CONTACT</a>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <!-- Updated: Reduced padding top/bottom to bring content up and fit in viewport -->
+    <section id="home" class="pt-32 pb-20 flex flex-col justify-center items-center text-center px-6 relative scroll-mt-32">
+        
+        <!-- HERO PROFILE CONTAINER -->
+        <!-- Reduced mb-12 to mb-6 to bring title closer -->
+        <div id="hero-profile-container" class="mb-6 relative">
+            
+            <!-- 1. ORBIT STATUS (Bergerak Muter via JS) -->
+            <div id="orbit-status" class="orbit-container-js">
+                <div id="orbit-badge" class="orbit-badge-js glass-panel px-4 py-1.5 rounded-full text-[10px] font-pixel shadow-lg border border-white/60 bg-white/90">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse shadow-[0_0_8px_rgba(74,222,128,0.8)]"></span>
+                        <span class="text-slate-700 tracking-[0.2em] font-bold">ONLINE</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. CYBER BURST FRAME (Foto) -->
+            <div class="w-64 h-64 cyber-burst-frame group z-20">
+                <div class="cyber-burst-content relative">
+                    <img src="foto profil.jpg" 
+                         class="w-full h-full object-cover relative z-10" 
+                         alt="Wildan Profile">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-200 via-transparent to-transparent z-0 opacity-100"></div>
+                </div>
+            </div>
+            
+            <!-- PARTICLES CONTAINER -->
+            <!-- Particles will be injected here by JS -->
+
+        </div>
+
+        <!-- Role Title -->
+        <!-- Reduced margin bottom -->
+        <h2 class="text-sm md:text-base font-bold tracking-[0.2em] mb-2 uppercase font-robotic text-slate-800">
+            UI/UX Designer <span class="text-pink-400 mx-2">|</span> Graphic Designer
+        </h2>
+        
+        <!-- Main Title -->
+        <!-- Reduced margin bottom -->
+        <h1 class="font-pixel text-4xl md:text-7xl mb-4 leading-tight tracking-tight">
+            <span class="text-glossy">PLATYPUS</span> <span class="text-glossy">DESIGN</span>
+        </h1>
+
+        <!-- Description -->
+        <!-- Updated: text-center, added <br> for new line -->
+        <p class="max-w-xl mx-auto text-slate-600 text-lg mb-12 leading-relaxed text-center px-4 md:px-0">
+            Merancang antarmuka digital masa depan.<br>
+            Spesialisasi dalam <span class="font-bold bg-pink-100 px-1 text-slate-800">Mobile & Web Experience</span> yang unik dan fungsional.
+        </p>
+
+        <div class="flex flex-col md:flex-row gap-4 items-center">
+            <a href="#about" class="px-8 py-3 bg-slate-900 text-white rounded-full font-bold shadow-lg hover:shadow-pink-500/30 hover:-translate-y-1 transition flex items-center gap-2 font-pixel text-xs tracking-widest">
+                START_TOUR <i data-lucide="arrow-down" class="w-4"></i>
+            </a>
+            <div class="flex gap-3">
+                <a href="https://www.instagram.com/willyx.8?igsh=ODVhZm5kbGllem0z" target="_blank" class="p-3 glass-panel rounded-full hover:bg-white hover:text-pink-600 transition shadow-sm">
+                    <i data-lucide="instagram"></i>
+                </a>
+
+                <a href="https://dribbble.com/account" target="_blank" class="p-3 glass-panel rounded-full hover:bg-white hover:text-pink-600 transition shadow-sm">
+                    <i data-lucide="dribbble"></i>
+                </a>
+
+                <a href="https://www.linkedin.com/in/wildan-syahari-abdul-haris" target="_blank" class="p-3 glass-panel rounded-full hover:bg-white hover:text-pink-600 transition shadow-sm">
+                    <i data-lucide="linkedin"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT ME SECTION -->
+    <section id="about" class="py-12 px-6 max-w-6xl mx-auto mb-10 scroll-mt-32">
+        <div class="glass-panel rounded-3xl p-8 md:p-10 relative overflow-hidden">
+            <div class="absolute -right-20 -top-20 w-64 h-64 bg-pink-200 rounded-full blur-[80px] opacity-50"></div>
+            
+            <div class="flex flex-col md:flex-row gap-8 relative z-10">
+                <div class="w-full md:w-1/2">
+                    <h2 class="font-pixel text-2xl md:text-4xl mb-4">
+                        <span class="text-glossy">ABOUT_ME</span>
+                    </h2>
+                    <!-- Updated: text-justify added here -->
+                    <p class="text-slate-600 leading-relaxed text-base mb-6 text-justify">
+                        Halo! Saya Wildan Syahari, mahasiswa <strong>Bisnis Digital</strong> yang memiliki passion mendalam di dunia desain antarmuka. 
+                        Saya menggabungkan pemahaman <span class="bg-pink-100 px-1 font-bold text-pink-700">Strategi Bisnis</span> dengan <span class="bg-blue-100 px-1 font-bold text-blue-700">Estetika Desain</span> untuk menciptakan produk yang tidak hanya cantik, tapi juga menjual.
+                    </p>
+                    
+                    <div class="bg-white/50 border border-white rounded-xl p-5">
+                        <div class="flex items-start gap-3 mb-4">
+                            <div class="bg-slate-900 text-white p-2 rounded-lg"><i data-lucide="graduation-cap" class="w-5 h-5"></i></div>
+                            <div>
+                                <h4 class="font-robotic font-bold text-slate-800 text-sm">Education</h4>
+                                <p class="text-slate-600 font-bold text-sm">S1 Bisnis Digital</p>
+                                <p class="text-xs text-slate-500">Universitas Cakrawala • 2024 - Present</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="bg-slate-900 text-white p-2 rounded-lg"><i data-lucide="briefcase" class="w-5 h-5"></i></div>
+                            <div>
+                                <h4 class="font-robotic font-bold text-slate-800 text-sm">Experience</h4>
+                                <p class="text-slate-600 font-bold text-sm">Project UI/UX Designer</p>
+                                <p class="text-xs text-slate-500">Project • 2024 - Present</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-full md:w-1/2">
+                    <h3 class="font-robotic font-bold text-lg mb-4 flex items-center gap-2">
+                        <i data-lucide="cpu" class="text-pink-500 w-5 h-5"></i> 
+                        <span class="text-glossy">TOOLS</span>
+                    </h3>
+                    
+                    <div class="grid grid-cols-2 gap-3 mb-6">
+                        
+                        <!-- Figma -->
+                        <div class="bg-white/60 p-3 rounded-xl border border-slate-100 flex items-center gap-2 hover:scale-105 transition">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/3/33/Figma-logo.svg" class="w-6 h-6" alt="Figma">
+                            <div>
+                                <p class="font-bold text-xs">Figma</p>
+                                <p class="text-[9px] text-slate-400">Intermediate</p>
+                            </div>
+                        </div>
+
+                        <!-- Gemini -->
+                        <div class="bg-white/60 p-3 rounded-xl border border-slate-100 flex items-center gap-2 hover:scale-105 transition">
+                            <img src="https://cdn.simpleicons.org/googlegemini" class="w-6 h-6" alt="Gemini">
+                            <div>
+                                <p class="font-bold text-xs">Gemini</p>
+                                <p class="text-[9px] text-slate-400">Upper Intermediate</p>
+                            </div>
+                        </div>
+
+                        <!-- Canva -->
+                        <div class="bg-white/60 p-3 rounded-xl border border-slate-100 flex items-center gap-2 hover:scale-105 transition">
+                            <img src="https://freelogopng.com/images/all_img/1656733637logo-canva-png.png" class="w-6 h-6" alt="Canva">
+                            <div>
+                                <p class="font-bold text-xs">Canva</p>
+                                <p class="text-[9px] text-slate-400">Intermediate</p>
+                            </div>
+                        </div>
+
+                        <!-- Miro -->
+                        <div class="bg-white/60 p-3 rounded-xl border border-slate-100 flex items-center gap-2 hover:scale-105 transition">
+                            <img src="https://agile-systems.de/wp-content/uploads/2024/03/Miro-App-Logo-transparent-min-297x300.png" class="w-6 h-6" alt="Miro">
+                            <div>
+                                <p class="font-bold text-xs">Miro</p>
+                                <p class="text-[9px] text-slate-400">Elementary</p>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <h3 class="font-robotic font-bold text-lg mb-3 flex items-center gap-2">
+                        <i data-lucide="sparkles" class="text-pink-500 w-5 h-5"></i> 
+                         <span class="text-glossy">SERVICES</span>
+                    </h3>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1 bg-slate-800 text-white rounded-full text-[10px] font-bold tracking-wider">UI DESIGN</span>
+                        <span class="px-3 py-1 bg-slate-800 text-white rounded-full text-[10px] font-bold tracking-wider">USER FLOW MAPPING</span>
+                        <span class="px-3 py-1 bg-slate-800 text-white rounded-full text-[10px] font-bold tracking-wider">DESIGN SYSTEM</span>
+                        <span class="px-3 py-1 bg-slate-800 text-white rounded-full text-[10px] font-bold tracking-wider">PROTOTYPING</span>
+                         <span class="px-3 py-1 bg-slate-800 text-white rounded-full text-[10px] font-bold tracking-wider">DESIGN GRAPHICS</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROJECTS GRID -->
+    <section id="projects" class="py-12 px-6 max-w-7xl mx-auto scroll-mt-32">
+        <div class="flex items-end justify-between mb-8 border-b border-slate-200 pb-4">
+            <h2 class="font-pixel text-2xl md:text-3xl">
+                <span class="text-glossy">SELECTED_WORK</span>
+            </h2>
+            <p class="hidden md:block font-mono text-xs text-slate-400">SCROLL DOWN ↓</p>
+        </div>
+
+        <div id="project-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Grid akan diisi otomatis oleh JS -->
+        </div>
+    </section>
+
+    <!-- CERTIFICATES SECTION -->
+    <section id="certificates" class="py-12 px-6 max-w-7xl mx-auto scroll-mt-32">
+        <div class="flex items-center gap-4 mb-8">
+            <h2 class="font-pixel text-2xl md:text-3xl">
+                <span class="text-glossy">CERTIFICATIONS</span>
+            </h2>
+            <div class="h-px bg-slate-300 flex-1"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- Certificate Cards -->
+             
+            <div class="glass-card rounded-2xl p-4 hover:bg-white/70 transition group">
+                <div class="h-40 w-full bg-slate-200 rounded-xl mb-3 overflow-hidden relative border border-slate-100">
+                    <img src="Sertifikat (1).jpg" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                    <div class="absolute top-2 right-2 bg-white/90 px-2 py-1 rounded text-[10px] font-bold font-mono text-slate-600 shadow-sm">2024</div>
+                </div>
+                <h3 class="font-robotic font-bold text-lg mb-4 flex items-center gap-2">
+                    <span class="text-glossy">Completed a 1-Week UI/UX Design Bootcamp</span>
+                </h3>
+                <p class="text-xs text-slate-500">Dibimbing.id</p>
+            </div>
+            
+            <div class="glass-card rounded-2xl p-4 hover:bg-white/70 transition group">
+                <div class="h-40 w-full bg-slate-200 rounded-xl mb-3 overflow-hidden relative border border-slate-100">
+                    <img src="Sertifikat (2).jpg" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                    <div class="absolute top-2 right-2 bg-white/90 px-2 py-1 rounded text-[10px] font-bold font-mono text-slate-600 shadow-sm">2024</div>
+                </div>
+                <h3 class="font-robotic font-bold text-lg mb-4 flex items-center gap-2">
+                    <span class="text-glossy">Completed a 1-Week UI/UX Design Bootcamp</span>
+                </h3>
+                <p class="text-xs text-slate-500">Special Skill</p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 hover:bg-white/70 transition group">
+                <div class="h-40 w-full bg-slate-200 rounded-xl mb-3 overflow-hidden relative border border-slate-100">
+                    <img src="Sertifikat (3).jpg" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                    <div class="absolute top-2 right-2 bg-white/90 px-2 py-1 rounded text-[10px] font-bold font-mono text-slate-600 shadow-sm">2025</div>
+                </div>
+                <h3 class="font-robotic font-bold text-lg mb-4 flex items-center gap-2">
+                    <span class="text-glossy">Awarded for Top 10 Scientific Paper in the Reroentah Program</span>
+                </h3>
+                <p class="text-xs text-slate-500">Bank Indonesia</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section id="contact" class="py-12 px-4 mb-8 scroll-mt-32">
+        <div class="max-w-3xl mx-auto glass-card rounded-3xl p-8 md:p-12 text-center border-t-4 border-pink-400 relative overflow-hidden group">
+            <div class="absolute inset-0 bg-gradient-to-b from-transparent to-pink-50/50 opacity-0 group-hover:opacity-100 transition duration-700"></div>
+            
+            <h2 class="font-pixel text-xl md:text-3xl font-bold mb-4 relative z-10">
+                <span class="text-glossy">READY TO COLLABORATE?</span>
+            </h2>
+            <p class="text-slate-600 mb-6 text-base relative z-10">
+                Saya sedang mencari peluang <strong>Internship</strong> atau <strong>Freelance</strong>.
+                Mari diskusikan bagaimana saya bisa berkontribusi pada tim Anda.
+            </p>
+            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=wildan.haris@cakrawala.ac.id&su=Pertanyaan%20Terkait%20Portofolio%20UI/UX&body=Halo%2C%20Wildan%20Haris.%20Saya%20tertarik%20dengan%20karya%20Anda%20dan%20ingin%20mendiskusikan%20lebih%20lanjut%20tentang%20..." 
+                target="_blank"
+                class="relative z-10 inline-flex items-center gap-2 bg-slate-900 text-white px-6 py-3 rounded-full font-bold hover:bg-slate-800 transition hover:shadow-xl hover:shadow-pink-500/20 hover:scale-105 transform duration-200 text-sm">
+                    <i data-lucide="mail" class="w-4 h-4"></i> Hubungi Saya (via Gmail,Social Media)
+            </a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="py-6 text-center glass-panel border-t border-white">
+        <p class="font-pixel text-base"><span class="text-glossy">PLATYPUS.DESIGN</span></p>
+        <p class="text-[10px] text-slate-500 mt-1 font-mono">&copy; 2025 Wildan Syahari. System Online.</p>
+    </footer>
+
+    <!-- MODAL DETAIL -->
+    <div id="project-modal" class="fixed inset-0 z-[100] hidden opacity-0 transition-opacity duration-300">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeModal()"></div>
+        
+        <div class="absolute inset-0 md:inset-4 md:rounded-3xl bg-white shadow-2xl overflow-hidden flex flex-col md:flex-row transform scale-95 transition-transform duration-300" id="modal-panel">
+            
+            <button onclick="closeModal()" class="absolute top-4 right-4 z-50 p-2 bg-white rounded-full hover:bg-slate-100 transition shadow-lg border border-slate-200">
+                <i data-lucide="x" class="text-slate-800"></i>
+            </button>
+
+            <!-- LEFT SIDE: INFO -->
+            <div class="w-full md:w-1/3 bg-slate-50 border-r border-slate-200 flex flex-col h-full overflow-y-auto custom-scroll">
+                <div class="h-64 md:h-72 w-full bg-slate-200 relative overflow-hidden group">
+                    <img id="m-cover" src="" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent flex items-end p-6">
+                        <div class="text-white">
+                            <span id="m-type" class="text-[10px] font-pixel bg-pink-500 px-2 py-1 rounded mb-2 inline-block">APP</span>
+                            <!-- Removed text-glossy from title, just white font -->
+                            <h2 id="m-title" class="text-2xl font-pixel leading-tight text-white drop-shadow-md">Project Title</h2>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="p-8 flex-1">
+                    <h3 class="font-bold text-glossy mb-2 font-robotic">About Project</h3>
+                    <p id="m-desc" class="text-slate-600 text-sm leading-relaxed mb-6">Description...</p>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <h4 class="font-bold text-glossy text-[10px] uppercase tracking-wider mb-2 font-mono">Typography</h4>
+                            <div id="m-fonts" class="flex flex-wrap gap-2"></div>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-glossy text-[10px] uppercase tracking-wider mb-2 font-mono">Palette</h4>
+                            <div id="m-colors" class="flex gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT SIDE: TABS & CONTENT -->
+            <div class="w-full md:w-2/3 h-full flex flex-col bg-white">
+                <div class="flex border-b border-slate-200 overflow-x-auto hide-scroll bg-white z-10 sticky top-0" id="m-tabs-nav">
+                    <!-- Tabs Injected via JS -->
+                </div>
+                <div id="m-content-area" class="flex-1 bg-slate-100 relative overflow-hidden">
+                    <!-- Content Injected via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .carousel-center {
+            width: 100%;
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+        }
+
+        .carousel-center img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+    </style>
+
+
+    <!-- JAVASCRIPT Logic -->
+    <script>
+        // --- DATA PROJECT (ALL ITEMS NOW HAVE 6 PLACEHOLDERS) ---
+        const projects = [
+            {
+                id: 'organik',
+                title: "Organik Klub",
+                subtitle: "E-Commerce Web",
+                desc: "Re-design platform jual beli sayur organik.",
+                type: "WEBSITE",
+                device: "desktop", // desktop = 16:9 carousel items
+                mockup: "High Fidelity_Organik Klub (0).jpg",
+                theme: { colors: ["#16A34A", "#faf200ff", "#f6f5f5ff"], fonts: ["Poppins", "Open Sans"] },
+                content: {
+                    ds: { type: "carousel", items: Array(2).fill("Design System_Organik Klub.jpg") },
+
+                    wf: {
+                        type: "carousel",
+                        items: [
+                            "Wireframe_Organik Klub (1).png",
+                            "Wireframe_Organik Klub (2).jpg",
+                            "Wireframe_Organik Klub (3).jpg",
+                            "Wireframe_Organik Klub (4).jpg",
+                            "Wireframe_Organik Klub (5).jpg"
+                        ]
+                    },
+                    
+                    hifi: {
+                        type: "carousel",
+                        items: [
+                            "High Fidelity_Organik Klub (0).jpg",
+                            "High Fidelity_Organik Klub (1).jpg",
+                            "High Fidelity_Organik Klub (2).jpg",
+                            "High Fidelity_Organik Klub (3).jpg",
+                            "High Fidelity_Organik Klub (4).jpg",
+                            "High Fidelity_Organik Klub (5).jpg"
+                        ]
+                    }
+               }
+            },
+            {
+                id: 'capsy',
+                title: "Capsy Wardsy",
+                subtitle: "Mobile App",
+                desc: "Aplikasi capsul wardrobe untuk matching outfit dengan jumlah yang sedikit.",
+                type: "MOBILE APP",
+                device: "mobile", // mobile = 9:16 carousel items
+                mockup: "Cover_CW.jpg",
+                theme: { colors: ["#ffffff", "#D8EED1", "#69544D "], fonts: ["Inter, DM Serif Display"] },
+                content: {
+
+                    hifi: {
+                        type: "carousel",
+                        items: [
+                            "High Fidelity_Capsy Wardsy (1).jpg",
+                            "High Fidelity_Capsy Wardsy (2).jpg",
+                            "High Fidelity_Capsy Wardsy (3).jpg",
+                            "High Fidelity_Capsy Wardsy (4).jpg",
+                            "High Fidelity_Capsy Wardsy (5).jpg",
+                            "High Fidelity_Capsy Wardsy (6).jpg",
+                            "High Fidelity_Capsy Wardsy (7).jpg"
+                        ]
+                    }
+                }
+            },
+            {
+                id: 'jne',
+                title: "JNE Redesign",
+                subtitle: "Logistic Web Mobile",
+                desc: "Studi kasus perbaikan UX logistik bagian Shipping Rates.",
+                type: "MOBILE APP",
+                device: "mobile",
+                mockup: "Cover_JNE.jpg",
+                theme: { colors: ["#EF4444", "#FEF2F2", "#7F1D1D"], fonts: ["Roboto"] },
+                content: {
+                    ds: { type: "carousel", items: Array(2).fill("Design System_JNE.jpg") },                          
+                    flow: { type: "carousel", items: Array(2).fill("Flowchart_JNE.jpg") },
+                    hifi: { type: "carousel", items: [
+                            "High Fidelity_JNE (1).jpg",
+                            "High Fidelity_JNE (2).jpg",
+                            "High Fidelity_JNE (3).jpg",
+                        ]
+                    }
+
+                }
+            },
+            {
+                id: 'reroentah',
+                title: "Reroentah",
+                subtitle: "Mobile  App",
+                desc: "Aplikasi penukaran poin reward hasil aktifitas membuang sampah di smart bin ReRoentah.",
+                type: "MOBILE APP",
+                device: "mobile",
+                mockup: "Cover_RR.jpg",
+                theme: { colors: ["#4DB6AC", "#00FFFF", "#FAFAFA"], fonts: ["Merriweather, Poppins"] },
+                content: {
+                   
+                    flow: { type: "carousel", items: Array(2).fill("Flowchart_Reroentah.jpg") },
+                    hifi: { type: "carousel", items: [
+                            "High Fidelity_Reroentah (5).jpg",
+                            "High Fidelity_Reroentah (1).jpg",
+                            "High Fidelity_Reroentah (2).jpg",
+                            "High Fidelity_Reroentah (3).jpg",
+                            "High Fidelity_Reroentah (4).jpg",
+                            "High Fidelity_Reroentah (7).jpg",
+                            "High Fidelity_Reroentah (8).jpg",
+                            "High Fidelity_Reroentah (9).jpg",
+                            "High Fidelity_Reroentah (6).jpg",
+                            "High Fidelity_Reroentah.jpg"
+                        ]
+                    }
+                }
+            },
+            {
+                id: 'Heal.U',
+                title: "Heal.U",
+                subtitle: "Graphic Design",
+                desc: "Marketing feed bisnis open trip berbasis healing dan hear",
+                type: "MOBILE APP",
+                device: "mobile",
+                mockup: "Graphic Designer_Postingan 2 (1).jpg",
+                theme: { colors: ["#112F58", "#F06105", "#F5F5F5"], fonts: ["Poppins, Plus Jakarta Sans"] },
+                content: {
+                    ds: { type: "carousel", items: Array(2).fill("Design System_Heal.U.jpg") },
+                   
+                    hifi: { type: "carousel", items: [
+                            "Graphic Design_Paket gen z.jpg",  
+                            "Graphic Design_Paket gen milenial.jpg", 
+                            "Graphic Design_Postingan 1 (2).jpg",
+                            "Graphic Design_Postingan 1 (1).jpg",
+                            "Graphic Design_Postingan 1 (3).jpg",
+                            "Graphic Design_Postingan 1 (4).jpg",
+                            "Graphic Designer_Postingan 2 (1).jpg",
+                            "Graphic Designer_Postingan 2 (2).jpg",
+                            "Graphic Designer_Postingan 2 (3).jpg",
+                            "Graphic Designer_Postingan 2 (4).jpg",
+                            "Graphic Designer_Postingan 3 (1).jpg",
+                            "Graphic Designer_Postingan 3 (2).jpg",
+                            "Graphic Designer_Postingan 3 (3).jpg"
+                                       
+                    ]
+
+                     }
+                }
+            }
+        ];
+
+        // --- RENDER GRID (Updated for Glossy Titles Only) ---
+        function renderGrid() {
+            const container = document.getElementById('project-grid');
+            container.innerHTML = projects.map(p => `
+                <div class="glass-card rounded-2xl p-5 cursor-pointer flex flex-col group h-full" onclick="openModal('${p.id}')">
+                    <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden mb-4 bg-slate-100 border border-slate-200">
+                        <img src="${p.mockup}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                        <div class="absolute inset-0 bg-white/30 opacity-0 group-hover:opacity-100 transition duration-300 backdrop-blur-[2px]"></div>
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300 transform translate-y-4 group-hover:translate-y-0">
+                            <span class="bg-slate-900 text-white font-pixel text-[10px] px-4 py-2 rounded-full shadow-lg hover:scale-110 transition">OPEN_SYSTEM</span>
+                        </div>
+                    </div>
+                    <div class="mt-auto">
+                        <div class="text-[10px] font-bold mb-1 tracking-widest uppercase font-mono text-slate-500">${p.subtitle}</div>
+                        <h3 class="font-pixel text-lg text-slate-800 leading-tight group-hover:text-blue-600 transition"><span class="text-glossy">${p.title}</span></h3>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // --- MODAL & UTILS ---
+        let currentProject = null;
+        function openModal(id) {
+            currentProject = projects.find(p => p.id === id);
+            if (!currentProject) return;
+            document.getElementById('m-title').innerText = currentProject.title;
+            document.getElementById('m-type').innerText = currentProject.type;
+            document.getElementById('m-desc').innerText = currentProject.desc;
+            document.getElementById('m-cover').src = currentProject.mockup;
+            document.getElementById('m-fonts').innerHTML = currentProject.theme.fonts.map(f => `<span class="bg-white border border-slate-200 px-2 py-1 text-[10px] rounded text-slate-600 font-bold">${f}</span>`).join('');
+            document.getElementById('m-colors').innerHTML = currentProject.theme.colors.map(c => `<div class="w-6 h-6 rounded-full border border-slate-200 shadow-sm" style="background:${c}" title="${c}"></div>`).join('');
+            
+            const tabsContainer = document.getElementById('m-tabs-nav');
+            const tabOrder = [{key:'ds',label:'Design System'},{key:'wf',label:'Wireframe'},{key:'flow',label:'Flowchart'},{key:'hifi',label:'High Fidelity'}];
+            let activeTabSet = false;
+            let tabsHTML = '';
+            tabOrder.forEach(tab => {
+                if(currentProject.content[tab.key]) {
+                    tabsHTML += `<button onclick="renderTab('${tab.key}')" class="tab-btn px-6 py-4 text-xs font-bold text-slate-500 hover:bg-slate-50 border-b-2 border-transparent transition whitespace-nowrap font-pixel tracking-wide" id="btn-${tab.key}">${tab.label.toUpperCase()}</button>`;
+                    if(!activeTabSet){ setTimeout(()=>renderTab(tab.key),50); activeTabSet=true; }
+                }
+            });
+            tabsContainer.innerHTML = tabsHTML;
+            const modal = document.getElementById('project-modal');
+            const panel = document.getElementById('modal-panel');
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.remove('opacity-0'); panel.classList.remove('scale-95'); panel.classList.add('scale-100'); }, 10);
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal() {
+            const modal = document.getElementById('project-modal');
+            const panel = document.getElementById('modal-panel');
+            modal.classList.add('opacity-0'); panel.classList.remove('scale-100'); panel.classList.add('scale-95');
+            setTimeout(() => { modal.classList.add('hidden'); document.body.style.overflow = 'auto'; }, 300);
+        }
+        function renderTab(key) {
+            document.querySelectorAll('.tab-btn').forEach(btn => { btn.classList.remove('border-pink-500','text-pink-600','bg-slate-50'); btn.classList.add('text-slate-500'); });
+            document.getElementById(`btn-${key}`).classList.add('border-pink-500','text-pink-600','bg-slate-50');
+            const content = currentProject.content[key];
+            const container = document.getElementById('m-content-area');
+            container.innerHTML = '';
+            
+            const isMobile = currentProject.device === 'mobile';
+            let heightClass = isMobile ? 'h-[500px] w-[280px]' : 'h-[300px] w-[530px]'; 
+            if (key === 'ds' || key === 'flow') { heightClass = 'h-[300px] w-[530px]'; }
+
+            container.innerHTML = `<div class="w-full h-full flex items-center justify-center relative bg-slate-100 group"><button class="carousel-btn carousel-btn-left" onclick="scrollCarousel(-1)"><i data-lucide="chevron-left" class="w-6 h-6 text-slate-700"></i></button><button class="carousel-btn carousel-btn-right" onclick="scrollCarousel(1)"><i data-lucide="chevron-right" class="w-6 h-6 text-slate-700"></i></button><div id="carousel-scroll" class="flex space-x-6 overflow-x-auto px-10 py-10 snap-x hide-scroll items-center w-full h-full">${content.items.map((src, i) => `<div class="snap-center shrink-0 transition duration-300 hover:scale-[1.02] cursor-zoom-in" onclick="openLightbox('${src}')"><div class="${heightClass} bg-white rounded-xl shadow-lg overflow-hidden border-4 border-slate-800 relative"><img src="${src}" class="w-full h-full object-cover"><div class="absolute bottom-2 right-2 bg-black/50 text-white text-[9px] px-2 rounded backdrop-blur">${i+1}</div></div></div>`).join('')}</div><div class="absolute bottom-4 text-[10px] text-slate-400 font-mono flex items-center gap-2"><i data-lucide="hand" class="w-3"></i> SWIPE • CLICK TO ZOOM</div></div>`;
+            lucide.createIcons();
+        }
+        function scrollCarousel(d){ const c=document.getElementById('carousel-scroll'); if(c)c.scrollBy({left:d*300,behavior:'smooth'}); }
+        function openLightbox(src) { const lb = document.getElementById('lightbox'); const img = document.getElementById('lightbox-img'); img.src = src; lb.classList.add('active'); }
+        function closeLightbox() { document.getElementById('lightbox').classList.remove('active'); }
+
+        // --- CONTINUOUS FLOW PARTICLE SYSTEM (JS) ---
+        let angle = 0;
+        const radius = 130; 
+        const orbitStatus = document.getElementById('orbit-status');
+        const orbitBadge = document.getElementById('orbit-badge');
+        const heroContainer = document.getElementById('hero-profile-container');
+
+        // Fungsi spawn partikel
+        function createSpark(zone) {
+            const spark = document.createElement('div');
+            spark.classList.add('pixel-particle');
+            
+            // Random properties
+            // Make some slightly larger for variety
+            const sizeVal = Math.random() * 6 + 3; // 3px to 9px
+            const size = sizeVal + 'px';
+            spark.style.width = size;
+            spark.style.height = size;
+            
+            // Position & Movement based on Zone
+            // Zone TR: Kanan Atas (Pink) -> Moves UP and RIGHT
+            if (zone === 'TR') {
+                spark.style.backgroundColor = '#ec4899';
+                // Start near top-right corner with some randomness along the edges
+                // Frame is ~256px wide/high roughly.
+                // We want to start slightly inside or on edge and move out.
+                // Center is 0,0. 
+                // Let's spawn them within a small box at Top-Right
+                const startX = 100 + Math.random() * 40; // 100 to 140
+                const startY = -100 - Math.random() * 40; // -100 to -140
+                
+                spark.style.left = '50%';
+                spark.style.top = '50%';
+                spark.style.marginLeft = startX + 'px';
+                spark.style.marginTop = startY + 'px';
+                
+                // Animate: Move Up & Right further
+                // Add "wobble" by having control points or just simple linear with variation
+                const moveX = Math.random() * 80 + 40;
+                const moveY = -(Math.random() * 80 + 40);
+                
+                // Add rotation for more dynamic look
+                const rotate = Math.random() * 360;
+
+                spark.animate([
+                    { transform: `translate(0, 0) rotate(0deg) scale(1)`, opacity: 1 },
+                    { transform: `translate(${moveX}px, ${moveY}px) rotate(${rotate}deg) scale(0)`, opacity: 0 }
+                ], {
+                    duration: Math.random() * 1500 + 1000, 
+                    easing: 'ease-out' // Use ease-out for more natural particle flow
+                }).onfinish = () => spark.remove();
+            } 
+            // Zone BL: Kiri Bawah (Blue) -> Moves DOWN and LEFT
+            else {
+                spark.style.backgroundColor = '#3b82f6';
+                
+                const startX = -100 - Math.random() * 40; 
+                const startY = 100 + Math.random() * 40; 
+                
+                spark.style.left = '50%';
+                spark.style.top = '50%';
+                spark.style.marginLeft = startX + 'px';
+                spark.style.marginTop = startY + 'px';
+                
+                // Animate: Move Down & Left
+                const moveX = -(Math.random() * 80 + 40);
+                const moveY = Math.random() * 80 + 40;
+                
+                // Add rotation for more dynamic look
+                const rotate = Math.random() * -360;
+
+                spark.animate([
+                    { transform: `translate(0, 0) rotate(0deg) scale(1)`, opacity: 1 },
+                    { transform: `translate(${moveX}px, ${moveY}px) rotate(${rotate}deg) scale(0)`, opacity: 0 }
+                ], {
+                    duration: Math.random() * 1500 + 1000,
+                    easing: 'ease-out' // Use ease-out for more natural particle flow
+                }).onfinish = () => spark.remove();
+            }
+            
+            heroContainer.appendChild(spark);
+        }
+
+        function updateAnimation() {
+            angle = (angle + 1) % 360; 
+            const rad = angle * (Math.PI / 180);
+            const x = Math.cos(rad) * radius;
+            const y = Math.sin(rad) * radius;
+
+            // Move Status
+            orbitStatus.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
+            orbitBadge.style.transform = `rotate(${-angle}deg)`;
+
+            // --- PARTICLE EMITTER LOGIC ---
+            // Spawn particles MORE FREQUENTLY
+            
+            // If status is Bottom/Left (Angle 90-180), spawn at Top-Right
+            if (angle > 90 && angle < 180) {
+                // High density spawn
+                if(Math.random() > 0.1) createSpark('TR'); 
+                if(Math.random() > 0.1) createSpark('TR');
+                if(Math.random() > 0.1) createSpark('TR');
+            } 
+            // If status is Top/Right (Angle 270-360/0), spawn at Bottom-Left
+            else if (angle > 270 || angle < 0) { 
+                if(Math.random() > 0.1) createSpark('BL');
+                if(Math.random() > 0.1) createSpark('BL');
+                if(Math.random() > 0.1) createSpark('BL');
+            }
+
+            requestAnimationFrame(updateAnimation);
+        }
+
+        window.onload = () => {
+            renderGrid();
+            updateAnimation();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
