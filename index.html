@@ -599,11 +599,13 @@
                 type: "MOBILE APP",
                 device: "mobile",
                 mockup: "uts_wireframe (1).jpeg",
-                theme: { colors: ["#EF4444", "#FEF2F2", "#7F1D1D"], fonts: ["Roboto"] },
+                theme: { colors: ["#FAFAFA", "#DBDBDB", "#525357"], fonts: ["Roboto"] },
                 content: {
-                    wireframe: { type: "carousel", items: [
+                    wf: { 
+                        type: "carousel", 
+                        items: [
                             "uts_wireframe (1).jpeg",
-                            "uts_wireframe (2).jpeg",
+                            "uts_wireframe (2).jpeg"
                         ]
                     }
                 }
@@ -644,45 +646,117 @@
             document.getElementById('m-colors').innerHTML = currentProject.theme.colors.map(c => `<div class="w-6 h-6 rounded-full border border-slate-200 shadow-sm" style="background:${c}" title="${c}"></div>`).join('');
             
             const tabsContainer = document.getElementById('m-tabs-nav');
-            const tabOrder = [{key:'ds',label:'Design System'},{key:'wf',label:'Wireframe'},{key:'flow',label:'Flowchart'},{key:'hifi',label:'High Fidelity'}];
+            const tabOrder = [
+                {key:'ds',label:'Design System'},
+                {key:'wf',label:'Wireframe'},
+                {key:'flow',label:'Flowchart'},
+                {key:'hifi',label:'High Fidelity'}
+            ];
             let activeTabSet = false;
             let tabsHTML = '';
+            
             tabOrder.forEach(tab => {
                 if(currentProject.content[tab.key]) {
                     tabsHTML += `<button onclick="renderTab('${tab.key}')" class="tab-btn px-6 py-4 text-xs font-bold text-slate-500 hover:bg-slate-50 border-b-2 border-transparent transition whitespace-nowrap font-pixel tracking-wide" id="btn-${tab.key}">${tab.label.toUpperCase()}</button>`;
-                    if(!activeTabSet){ setTimeout(()=>renderTab(tab.key),50); activeTabSet=true; }
+                    if(!activeTabSet){ 
+                        setTimeout(()=>renderTab(tab.key),50); 
+                        activeTabSet=true; 
+                    }
                 }
             });
             tabsContainer.innerHTML = tabsHTML;
+            
             const modal = document.getElementById('project-modal');
             const panel = document.getElementById('modal-panel');
             modal.classList.remove('hidden');
-            setTimeout(() => { modal.classList.remove('opacity-0'); panel.classList.remove('scale-95'); panel.classList.add('scale-100'); }, 10);
+            setTimeout(() => { 
+                modal.classList.remove('opacity-0'); 
+                panel.classList.remove('scale-95'); 
+                panel.classList.add('scale-100'); 
+            }, 10);
             document.body.style.overflow = 'hidden';
         }
+        
         function closeModal() {
             const modal = document.getElementById('project-modal');
             const panel = document.getElementById('modal-panel');
-            modal.classList.add('opacity-0'); panel.classList.remove('scale-100'); panel.classList.add('scale-95');
-            setTimeout(() => { modal.classList.add('hidden'); document.body.style.overflow = 'auto'; }, 300);
+            modal.classList.add('opacity-0'); 
+            panel.classList.remove('scale-100'); 
+            panel.classList.add('scale-95');
+            setTimeout(() => { 
+                modal.classList.add('hidden'); 
+                document.body.style.overflow = 'auto'; 
+            }, 300);
         }
+        
         function renderTab(key) {
-            document.querySelectorAll('.tab-btn').forEach(btn => { btn.classList.remove('border-pink-500','text-pink-600','bg-slate-50'); btn.classList.add('text-slate-500'); });
-            document.getElementById(`btn-${key}`).classList.add('border-pink-500','text-pink-600','bg-slate-50');
+            document.querySelectorAll('.tab-btn').forEach(btn => { 
+                btn.classList.remove('border-pink-500','text-pink-600','bg-slate-50'); 
+                btn.classList.add('text-slate-500'); 
+            });
+            
+            const activeBtn = document.getElementById(`btn-${key}`);
+            if (activeBtn) {
+                activeBtn.classList.add('border-pink-500','text-pink-600','bg-slate-50');
+            }
+            
             const content = currentProject.content[key];
             const container = document.getElementById('m-content-area');
             container.innerHTML = '';
             
+            if (!content) return;
+            
             const isMobile = currentProject.device === 'mobile';
             let heightClass = isMobile ? 'h-[500px] w-[280px]' : 'h-[300px] w-[530px]'; 
-            if (key === 'ds' || key === 'flow') { heightClass = 'h-[300px] w-[530px]'; }
+            
+            // Untuk wireframe UTS, gunakan ukuran mobile
+            if (currentProject.id === 'uts' && key === 'wf') {
+                heightClass = 'h-[500px] w-[280px]';
+            } else if (key === 'ds' || key === 'flow') { 
+                heightClass = 'h-[300px] w-[530px]'; 
+            }
 
-            container.innerHTML = `<div class="w-full h-full flex items-center justify-center relative bg-slate-100 group"><button class="carousel-btn carousel-btn-left" onclick="scrollCarousel(-1)"><i data-lucide="chevron-left" class="w-6 h-6 text-slate-700"></i></button><button class="carousel-btn carousel-btn-right" onclick="scrollCarousel(1)"><i data-lucide="chevron-right" class="w-6 h-6 text-slate-700"></i></button><div id="carousel-scroll" class="flex space-x-6 overflow-x-auto px-10 py-10 snap-x hide-scroll items-center w-full h-full">${content.items.map((src, i) => `<div class="snap-center shrink-0 transition duration-300 hover:scale-[1.02] cursor-zoom-in" onclick="openLightbox('${src}')"><div class="${heightClass} bg-white rounded-xl shadow-lg overflow-hidden border-4 border-slate-800 relative"><img src="${src}" class="w-full h-full object-cover"><div class="absolute bottom-2 right-2 bg-black/50 text-white text-[9px] px-2 rounded backdrop-blur">${i+1}</div></div></div>`).join('')}</div><div class="absolute bottom-4 text-[10px] text-slate-400 font-mono flex items-center gap-2"><i data-lucide="hand" class="w-3"></i> SWIPE • CLICK TO ZOOM</div></div>`;
+            container.innerHTML = `
+                <div class="w-full h-full flex items-center justify-center relative bg-slate-100 group">
+                    <button class="carousel-btn carousel-btn-left" onclick="scrollCarousel(-1)">
+                        <i data-lucide="chevron-left" class="w-6 h-6 text-slate-700"></i>
+                    </button>
+                    <button class="carousel-btn carousel-btn-right" onclick="scrollCarousel(1)">
+                        <i data-lucide="chevron-right" class="w-6 h-6 text-slate-700"></i>
+                    </button>
+                    <div id="carousel-scroll" class="flex space-x-6 overflow-x-auto px-10 py-10 snap-x hide-scroll items-center w-full h-full">
+                        ${content.items.map((src, i) => `
+                            <div class="snap-center shrink-0 transition duration-300 hover:scale-[1.02] cursor-zoom-in" onclick="openLightbox('${src}')">
+                                <div class="${heightClass} bg-white rounded-xl shadow-lg overflow-hidden border-4 border-slate-800 relative">
+                                    <img src="${src}" class="w-full h-full object-contain">
+                                    <div class="absolute bottom-2 right-2 bg-black/50 text-white text-[9px] px-2 rounded backdrop-blur">${i+1}/${content.items.length}</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="absolute bottom-4 text-[10px] text-slate-400 font-mono flex items-center gap-2">
+                        <i data-lucide="hand" class="w-3"></i> SWIPE • CLICK TO ZOOM
+                    </div>
+                </div>
+            `;
             lucide.createIcons();
         }
-        function scrollCarousel(d){ const c=document.getElementById('carousel-scroll'); if(c)c.scrollBy({left:d*300,behavior:'smooth'}); }
-        function openLightbox(src) { const lb = document.getElementById('lightbox'); const img = document.getElementById('lightbox-img'); img.src = src; lb.classList.add('active'); }
-        function closeLightbox() { document.getElementById('lightbox').classList.remove('active'); }
+        
+        function scrollCarousel(d){ 
+            const c = document.getElementById('carousel-scroll'); 
+            if(c) c.scrollBy({left: d * 300, behavior: 'smooth'}); 
+        }
+        
+        function openLightbox(src) { 
+            const lb = document.getElementById('lightbox'); 
+            const img = document.getElementById('lightbox-img'); 
+            img.src = src; 
+            lb.classList.add('active'); 
+        }
+        
+        function closeLightbox() { 
+            document.getElementById('lightbox').classList.remove('active'); 
+        }
 
         // --- CONTINUOUS FLOW PARTICLE SYSTEM (JS) ---
         let angle = 0;
@@ -697,21 +771,14 @@
             spark.classList.add('pixel-particle');
             
             // Random properties
-            // Make some slightly larger for variety
             const sizeVal = Math.random() * 6 + 3; // 3px to 9px
             const size = sizeVal + 'px';
             spark.style.width = size;
             spark.style.height = size;
             
-            // Position & Movement based on Zone
             // Zone TR: Kanan Atas (Pink) -> Moves UP and RIGHT
             if (zone === 'TR') {
                 spark.style.backgroundColor = '#ec4899';
-                // Start near top-right corner with some randomness along the edges
-                // Frame is ~256px wide/high roughly.
-                // We want to start slightly inside or on edge and move out.
-                // Center is 0,0. 
-                // Let's spawn them within a small box at Top-Right
                 const startX = 100 + Math.random() * 40; // 100 to 140
                 const startY = -100 - Math.random() * 40; // -100 to -140
                 
@@ -720,12 +787,8 @@
                 spark.style.marginLeft = startX + 'px';
                 spark.style.marginTop = startY + 'px';
                 
-                // Animate: Move Up & Right further
-                // Add "wobble" by having control points or just simple linear with variation
                 const moveX = Math.random() * 80 + 40;
                 const moveY = -(Math.random() * 80 + 40);
-                
-                // Add rotation for more dynamic look
                 const rotate = Math.random() * 360;
 
                 spark.animate([
@@ -733,7 +796,7 @@
                     { transform: `translate(${moveX}px, ${moveY}px) rotate(${rotate}deg) scale(0)`, opacity: 0 }
                 ], {
                     duration: Math.random() * 1500 + 1000, 
-                    easing: 'ease-out' // Use ease-out for more natural particle flow
+                    easing: 'ease-out'
                 }).onfinish = () => spark.remove();
             } 
             // Zone BL: Kiri Bawah (Blue) -> Moves DOWN and LEFT
@@ -748,11 +811,8 @@
                 spark.style.marginLeft = startX + 'px';
                 spark.style.marginTop = startY + 'px';
                 
-                // Animate: Move Down & Left
                 const moveX = -(Math.random() * 80 + 40);
                 const moveY = Math.random() * 80 + 40;
-                
-                // Add rotation for more dynamic look
                 const rotate = Math.random() * -360;
 
                 spark.animate([
@@ -760,7 +820,7 @@
                     { transform: `translate(${moveX}px, ${moveY}px) rotate(${rotate}deg) scale(0)`, opacity: 0 }
                 ], {
                     duration: Math.random() * 1500 + 1000,
-                    easing: 'ease-out' // Use ease-out for more natural particle flow
+                    easing: 'ease-out'
                 }).onfinish = () => spark.remove();
             }
             
@@ -778,16 +838,11 @@
             orbitBadge.style.transform = `rotate(${-angle}deg)`;
 
             // --- PARTICLE EMITTER LOGIC ---
-            // Spawn particles MORE FREQUENTLY
-            
-            // If status is Bottom/Left (Angle 90-180), spawn at Top-Right
             if (angle > 90 && angle < 180) {
-                // High density spawn
                 if(Math.random() > 0.1) createSpark('TR'); 
                 if(Math.random() > 0.1) createSpark('TR');
                 if(Math.random() > 0.1) createSpark('TR');
             } 
-            // If status is Top/Right (Angle 270-360/0), spawn at Bottom-Left
             else if (angle > 270 || angle < 0) { 
                 if(Math.random() > 0.1) createSpark('BL');
                 if(Math.random() > 0.1) createSpark('BL');
